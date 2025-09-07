@@ -1,25 +1,6 @@
 import { Injectable, OnModuleInit } from "@nestjs/common";
 import { EnvService } from "../env/env.service";
-
-export type BrandChartStyling = {
-    companyImage: string;
-    colors: {
-        primary: string;
-        secondary?: string;
-        background: string;
-        card: string;
-        text: string;
-        border: string;
-        notification: string;
-    };
-};
-
-export type PinProfile = {
-    email: string;
-    pin: string;
-    companyId: string;
-    brand: BrandChartStyling;
-};
+import { PinProfile, PinResponseDto } from "../dtos/pin/pin-verification/pin-verification-response.dto";
 
 @Injectable()
 export class PinService implements OnModuleInit {
@@ -100,7 +81,7 @@ export class PinService implements OnModuleInit {
         });
     }
 
-    async verifyPin(email: string, pin: string): Promise<{ isValidPin: boolean, brand: BrandChartStyling | undefined, companyId: string | undefined }> {
+    async verifyPin(email: string, pin: string): Promise<PinResponseDto> {
         const storedPin = this.pinStore.get(email);
         console.log(`Verifying PIN for ${email}: storedPin=${storedPin?.pin}, providedPin=${pin}`);
 

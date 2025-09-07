@@ -1,6 +1,12 @@
-import { Controller, Get, Query, Post, Body, Logger } from '@nestjs/common';
+import { Controller, Post, Body, Logger } from '@nestjs/common';
 import { TwoFactorAuthService } from './two-factor-auth.service';
+import { ApiBadRequestResponse, ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
+import { UserAuthResponseDto } from '../dtos/two-factor-auth/user-authentication/user-response.dto';
+import { UserAuthRequestDto } from '../dtos/two-factor-auth/user-authentication/user-request.dto';
+import { OtpRequestDto } from '../dtos/two-factor-auth/otp-verification/otp-verification-request.dto';
+import { OtpResponseDto } from 'src/dtos/two-factor-auth/otp-verification/otp-verification-response.dto';
 
+@ApiTags('Authentification 2FA')
 @Controller('api/2fa/')
 export class TwoFactorAuthController {
 
@@ -8,55 +14,37 @@ export class TwoFactorAuthController {
 
   constructor(private readonly twoFAService: TwoFactorAuthService) { }
 
-  // Endpoint pour initialiser la 2FA (génère secret + QR code)
-  @Get('generate')
-  async generate(@Query('email') email: string) {
-    this.logger.log(`Generating 2FA for email: ${email}`);
-    if (!email) {
-      throw new Error('Email is required');
-    }
+  @Post('auth')
+  @ApiCreatedResponse({
+    description: 'The record has been successfully created.',
+    type: UserAuthResponseDto,
+  })
+  auth(@Body() user: UserAuthRequestDto): Promise<UserAuthResponseDto> {
+    this.logger.log('Verifying user authentication', 'AuthController');
+    this.logger.log(`User: ${JSON.stringify(user)}`, 'AuthController');
 
-    // Génération du secret et de l'URL OTP Auth
-    // Vous pouvez utiliser un service pour générer le secret et l'URL OTP Auth
-    const secret = this.twoFAService.generateSecret();
-    const otpauthUrl = this.twoFAService.generateOtpAuthUrl(email, secret);
-    const qrCodeDataUrl = await this.twoFAService.generateQrCodeDataUrl(otpauthUrl);
-
-    return {
-      secret,
-      otpauthUrl,
-      qrCodeDataUrl,
-    };
-  }
-
-  // Endpoint pour vérifier le code
-  /* @Post('verify')
-  async verify(@Body() body: { token: string; secret: string }) {
-    const isValid = this.twoFAService.verifyToken(body.token, body.secret);
-    return { isValid };
-  } */
-
-  // Endpoint pour envoyer un OTP par email
-  @Post('email/send')
-  async sendOtp(@Body('email') email: string) {
-    await this.twoFAService.generateAndSendOtp(email);
-    return { message: 'OTP envoyé à votre email' };
+    return this.twoFAService.CheckAuthentication(user);
   }
 
   // Endpoint pour vérifier l'OTP envoyé par email
   @Post('email/verify')
-  async verifyOtp(@Body('email') email: string, @Body('otp') otp: string) {
-    const isValid = this.twoFAService.verifyOtp(email, otp);
+  @ApiCreatedResponse({
+    description: 'The record has been successfully created.',
+    type: OtpResponseDto,
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid OTP.',
+    example: {
+      message: "OTP invalide ou expiré",
+      error: "Bad Request",
+      statusCode: 400
+    },
+  })
+  async verifyOtp(@Body() request: OtpRequestDto): Promise<OtpResponseDto> {
+    const isValid = this.twoFAService.verifyOtp(request.email, request.otp);
     console.log("isValid", isValid);
 
     return { valid: isValid };
-  }
-
-  @Post('auth')
-  auth(@Body() user: Record<string, string>): Promise<Record<string, boolean>> {
-    Logger.log('Verifying user authentication', 'AuthController');
-    Logger.log(`User: ${JSON.stringify(user)}`, 'AuthController');
-    return this.twoFAService.CheckAuthentication(user);
   }
 
 }

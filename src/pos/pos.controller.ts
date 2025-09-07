@@ -1,22 +1,19 @@
 import { Controller, Get, Param } from '@nestjs/common';
 import { PosService } from './pos.service';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { GetPosByCompanyIdRequestDto } from '../dtos/pos/pos-by-company-id/pos-by-company-id-request.dto';
+import { GetPosByCompanyIdResponseDto } from '../dtos/pos/pos-by-company-id/pos-by-company-id-response.dto';
 
+@ApiTags('POS controller - Point of Sale management')
 @Controller('api/pos')
 export class PosController {
   constructor(private readonly posService: PosService) { }
 
-  @Get()
-  getAllPos() {
-    return this.posService.getAllPos();
-  }
-
   @Get('company/:id')
-  getAllPosByCompanyId(@Param('id') companyId: string) {
-    return this.posService.getAllPosByCompanyId(companyId);
+  @ApiOperation({ summary: 'List POS by company ID' })
+  @ApiOkResponse({ type: GetPosByCompanyIdResponseDto })
+  getAllPosByCompanyId(@Param() params: GetPosByCompanyIdRequestDto) {
+    return this.posService.getAllPosByCompanyId(params.id);
   }
 
-  @Get(':id')
-  getPos(@Param('id') id: string) {
-    return this.posService.getPosById(id);
-  }
 }

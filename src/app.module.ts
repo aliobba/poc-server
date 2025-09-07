@@ -10,12 +10,12 @@ import { TwoFactorAuthModule } from './two-factor-auth/two-factor-auth.module';
 
 @Module({
   imports: [
-    ReportModule, 
-    PosModule,
-    ConfigModule.forRoot(),
-    EnvModule,
     TwoFactorAuthModule,
     PinModule,
+    PosModule,
+    ReportModule, 
+    ConfigModule.forRoot(),
+    EnvModule,
   ],
   controllers: [AppController],
   providers: [AppService],

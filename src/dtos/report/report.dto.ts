@@ -5,10 +5,17 @@ export type ReportField =
   | { type: 'picker'; label: string; options: string[]; value?: string }
   | { type: 'image'; label: string; value?: string }; // base64 ou URL
 
-export class Report {
+export enum ReportType {
+    PROPRETE = 'proprete',
+    CODE_VESTIMENTAIRE = 'code_vestimentaire',
+    STOCK = 'stock',
+    AUTRE = 'autre',
+}
+
+export class ReportDto {
   id: string;
   posId: string; // lien avec le point de vente
-  type: 'proprete' | 'code_vestimentaire' | 'stock' | 'autre';
+  type: ReportType;
   createdAt: Date;
   fields: ReportField[];
 }

@@ -5,6 +5,8 @@ import * as nodemailer from 'nodemailer';
 import { authenticator } from 'otplib';
 
 import { EnvService } from '../env/env.service';
+import { UserAuthRequestDto } from '../dtos/two-factor-auth/user-authentication/user-request.dto';
+import { UserAuthResponseDto } from '../dtos/two-factor-auth/user-authentication/user-response.dto';
 
 
 @Injectable()
@@ -52,7 +54,7 @@ export class TwoFactorAuthService implements OnModuleInit {
     });
   }
 
-  async CheckAuthentication(user: Record<string, string>): Promise<Record<string, boolean>> {
+  async CheckAuthentication(user: UserAuthRequestDto): Promise<UserAuthResponseDto> {
     this.logger.log(`Checking if 2FA is enabled for user: ${user.email}`);
     const userPassword = this.userStore.get(user.email);
 

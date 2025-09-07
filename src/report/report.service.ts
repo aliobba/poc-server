@@ -1,11 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Report } from './entities/report.entity';
+import { ReportDto, ReportType } from '../dtos/report/report.dto';
 import { v4 as uuid } from 'uuid';
 
 @Injectable()
 export class ReportService {
   protected readonly logger = new Logger(ReportService.name);
-  private readonly reportStore: Report[] = [];
+  private readonly reportStore: ReportDto[] = [];
 
   constructor() {
     this.seedMockReports();
@@ -17,7 +17,7 @@ export class ReportService {
     this.reportStore.push({
       id: uuid(),
       posId: "d02b9248-955e-46df-ae6c-788c53f6790e", // associe à ton POS
-      type: 'proprete',
+      type: ReportType.PROPRETE,
       createdAt: new Date(),
       fields: [
         { type: 'text', label: 'Observations', placeholder: 'Notes sur la propreté' },
@@ -31,7 +31,7 @@ export class ReportService {
     this.reportStore.push({
       id: uuid(),
       posId: "d02b9248-955e-46df-ae6c-788c53f6790e",
-      type: 'stock',
+      type: ReportType.STOCK,
       createdAt: new Date(),
       fields: [
         { type: 'text', label: 'Produit manquant', placeholder: 'Nom du produit' },
@@ -44,7 +44,7 @@ export class ReportService {
     this.reportStore.push({
       id: uuid(),
       posId: "d02b9248-955e-46df-ae6c-788c53f6790e",
-      type: 'code_vestimentaire',
+      type: ReportType.CODE_VESTIMENTAIRE,
       createdAt: new Date(),
       fields: [
         { type: 'text', label: 'Observations', placeholder: 'Notes sur le code vestimentaire' },
@@ -57,7 +57,7 @@ export class ReportService {
     this.reportStore.push({
       id: uuid(),
       posId: "d02b9248-955e-46df-ae6c-788c53f6790f", // associe à ton POS
-      type: 'proprete',
+      type: ReportType.PROPRETE,
       createdAt: new Date(),
       fields: [
         { type: 'text', label: 'Observations', placeholder: 'Notes sur la propreté' },
@@ -71,7 +71,7 @@ export class ReportService {
     this.reportStore.push({
       id: uuid(),
       posId: "d02b9248-955e-46df-ae6c-788c53f6790f",
-      type: 'stock',
+      type: ReportType.STOCK,
       createdAt: new Date(),
       fields: [
         { type: 'text', label: 'Produit manquant', placeholder: 'Nom du produit' },
@@ -84,7 +84,7 @@ export class ReportService {
     this.reportStore.push({
       id: uuid(),
       posId: "d02b9248-955e-46df-ae6c-788c53f6790f",
-      type: 'code_vestimentaire',
+      type: ReportType.CODE_VESTIMENTAIRE,
       createdAt: new Date(),
       fields: [
         { type: 'text', label: 'Observations', placeholder: 'Notes sur le code vestimentaire' },
@@ -99,7 +99,7 @@ export class ReportService {
     this.reportStore.push({
       id: uuid(),
       posId: "45a03bb3-a251-4197-ac03-5edb0bb55c33", // associe à ton POS
-      type: 'proprete',
+      type: ReportType.PROPRETE,
       createdAt: new Date(),
       fields: [
         { type: 'text', label: 'Observations', placeholder: 'Notes sur la propreté' },
@@ -113,7 +113,7 @@ export class ReportService {
     this.reportStore.push({
       id: uuid(),
       posId: "45a03bb3-a251-4197-ac03-5edb0bb55c33",
-      type: 'stock',
+      type: ReportType.STOCK,
       createdAt: new Date(),
       fields: [
         { type: 'text', label: 'Produit manquant', placeholder: 'Nom du produit' },
@@ -126,7 +126,7 @@ export class ReportService {
     this.reportStore.push({
       id: uuid(),
       posId: "45a03bb3-a251-4197-ac03-5edb0bb55c33",
-      type: 'code_vestimentaire',
+      type: ReportType.CODE_VESTIMENTAIRE,
       createdAt: new Date(),
       fields: [
         { type: 'text', label: 'Observations', placeholder: 'Notes sur le code vestimentaire' },
@@ -139,7 +139,7 @@ export class ReportService {
     this.reportStore.push({
       id: uuid(),
       posId: "45a03bb3-a251-4197-ac03-5edb0bb55c34", // associe à ton POS
-      type: 'proprete',
+      type: ReportType.PROPRETE,
       createdAt: new Date(),
       fields: [
         { type: 'text', label: 'Observations', placeholder: 'Notes sur la propreté' },
@@ -153,7 +153,7 @@ export class ReportService {
     this.reportStore.push({
       id: uuid(),
       posId: "45a03bb3-a251-4197-ac03-5edb0bb55c34",
-      type: 'stock',
+      type: ReportType.STOCK,
       createdAt: new Date(),
       fields: [
         { type: 'text', label: 'Produit manquant', placeholder: 'Nom du produit' },
@@ -166,7 +166,7 @@ export class ReportService {
     this.reportStore.push({
       id: uuid(),
       posId: "45a03bb3-a251-4197-ac03-5edb0bb55c34",
-      type: 'code_vestimentaire',
+      type: ReportType.CODE_VESTIMENTAIRE,
       createdAt: new Date(),
       fields: [
         { type: 'text', label: 'Observations', placeholder: 'Notes sur le code vestimentaire' },
@@ -176,12 +176,12 @@ export class ReportService {
     });
   }
 
-  getReportsByPos(posId: string): Report[] {
+  getReportsByPos(posId: string): ReportDto[] {
     this.logger.log(`Fetching reports for POS with ID: ${posId}`);
     return this.reportStore.filter(r => r.posId === posId);
   }
 
-  getReportById(reportId: string): Report | undefined {
+  getReportById(reportId: string): ReportDto | undefined {
     return this.reportStore.find(r => r.id === reportId);
   }
 }
